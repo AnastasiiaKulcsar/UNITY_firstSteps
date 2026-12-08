@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 public sealed class VirtualGoKartBox : MonoBehaviour
 {
@@ -33,10 +35,18 @@ public sealed class VirtualGoKartBox : MonoBehaviour
 
     private void Update()
     {
-        steeringCommand = ReadAxis(KeyCode.LeftArrow, KeyCode.RightArrow, KeyCode.A, KeyCode.D);
-        throttleCommand = ReadAxis(KeyCode.DownArrow, KeyCode.UpArrow, KeyCode.S, KeyCode.W);
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null)
+        {
+            steeringCommand = 0f;
+            throttleCommand = 0f;
+            return;
+        }
 
-        if (Input.GetKeyDown(KeyCode.R))
+        steeringCommand = ReadAxis(keyboard.leftArrowKey, keyboard.rightArrowKey, keyboard.aKey, keyboard.dKey);
+        throttleCommand = ReadAxis(keyboard.downArrowKey, keyboard.upArrowKey, keyboard.sKey, keyboard.wKey);
+
+        if (keyboard.rKey.wasPressedThisFrame)
         {
             ResetKart();
         }
@@ -328,14 +338,14 @@ public sealed class VirtualGoKartBox : MonoBehaviour
             new Vector2(0.5f, 0.5f), 100f);
     }
 
-    private static float ReadAxis(KeyCode negativeA, KeyCode positiveA, KeyCode negativeB, KeyCode positiveB)
+    private static float ReadAxis(KeyControl negativeA, KeyControl positiveA, KeyControl negativeB, KeyControl positiveB)
     {
         float value = 0f;
-        if (Input.GetKey(negativeA) || Input.GetKey(negativeB))
+        if (negativeA.isPressed || negativeB.isPressed)
         {
             value -= 1f;
         }
-        if (Input.GetKey(positiveA) || Input.GetKey(positiveB))
+        if (positiveA.isPressed || positiveB.isPressed)
         {
             value += 1f;
         }

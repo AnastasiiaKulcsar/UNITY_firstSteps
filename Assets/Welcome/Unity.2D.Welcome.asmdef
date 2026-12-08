@@ -1,3 +1,6 @@
 {
-	"name": "Unity.2D.Welcome"
+	"name": "Unity.2D.Welcome",
+	"references": [
+		"Unity.InputSystem"
+	]
 }
